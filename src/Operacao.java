@@ -1,26 +1,22 @@
 public class Operacao {
+    private final TipoOperacao tipo;
+    private final double valor;
 
-    private char tipo;
-    private double valor;
-
-    public Operacao(char tipo, double valor) {
+    public Operacao(TipoOperacao tipo, double valor) {
         this.tipo = tipo;
         this.valor = valor;
     }
 
-    // TODO(#6) REFATORAR: Muita responsabilidade para mesma classe
-    public String getTipo() {
-        switch (this.tipo) {
-            case 'd':
-                return "Depósito";
-            case 's':
-                return "Saque";
-            default:
-                return null;
-        }
+    public TipoOperacao getTipo() {
+        return tipo;
     }
 
+    public double getValor() {
+        return valor;
+    }
+
+    @Override
     public String toString() {
-        return this.getTipo() + ":\t" + this.valor;
+        return tipo.getDescricao() + ":\t" + valor;
     }
 }

@@ -1,73 +1,89 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Conta {
+    private final Cliente cliente;
+    private final Agencia agencia;
+    private final int numeroConta;
+    private double saldo;
+    private final List<Operacao> operacoes;
 
-    // TODO(#1) REFATORAR: Esses dados deveriam ficar em outro lugar
-    private String nomeCliente;
-    private String cpfCliente;
-    private String telefoneCliente;
+    public Conta(String nomeCliente, String cpfCliente, String telefoneCliente, int numAgencia, int numConta, String gerente, double saldo) {
+        this(new Cliente(nomeCliente, cpfCliente, telefoneCliente), new Agencia(numAgencia, gerente), numConta, saldo);
+    }
 
-    // TODO(#1) REFATORAR: Esses dados deveriam ficar em outro lugar
-    private int numAgencia;
-    private int numConta;
-    private String gerente;
-
-    // TODO(#2) REFATORAR: Esse nome não é o ideal para representar o saldo da conta
-    private double valor;
-
-    private List<Operacao> operacoes;
-
-    public Conta(String nomeCliente, String cpfCliente, String telefoneCliente, int numAgencia, int numConta, String gerente, double valor) {
-        this.nomeCliente = nomeCliente;
-        this.cpfCliente = cpfCliente;
-        this.telefoneCliente = telefoneCliente;
-        this.numAgencia = numAgencia;
-        this.numConta = numConta;
-        this.gerente = gerente;
-        this.valor = valor;
-
+    public Conta(Cliente cliente, Agencia agencia, int numeroConta, double saldo) {
+        this.cliente = cliente;
+        this.agencia = agencia;
+        this.numeroConta = numeroConta;
+        this.saldo = saldo;
         this.operacoes = new ArrayList<>();
     }
 
+    public Conta(Cliente cliente, Agencia agencia, int numeroConta) {
+        this(cliente, agencia, numeroConta, 0);
+    }
+
     public Conta() {
-        this(null, null, null, 0, 0, null, 0);
+        this(new Cliente(null, null, null), new Agencia(0, null), 0, 0);
     }
 
-    // TODO(#3) REFATORAR: Muita responsabilidade para o mesmo método
-    public void realizarOperacao(char tipo, int valor) {
-        Operacao op = new Operacao(tipo, valor);
-        this.operacoes.add(op);
-
-        if (tipo == 'd')
-            this.valor += valor;
-        else if(tipo == 's')
-            this.valor -= valor;
+    public void depositar(double valor) {
+        executarOperacao(TipoOperacao.DEPOSITO, valor);
     }
 
-    public String toString() {
-        // TODO(#4) REFATORAR: Esses dados não estão relacionados a conta
-        String dadosCliente = String.format("CPF: %s\nNome: %s\nTelefone: %s",
-                this.cpfCliente, this.nomeCliente, this.telefoneCliente);
+    public void sacar(double valor) {
+        executarOperacao(TipoOperacao.SAQUE, valor);
+    }
 
-        // TODO(#4) REFATORAR: Esses dados não estão relacinados a conta
-        String dadosConta = String.format("Ag.: %d\nConta: %d\nGerente: %s\nSaldo: %.2f",
-                this.numAgencia, this.numConta, this.gerente, this.valor);
+    public void realizarOperacao(char tipo, double valor) {
+        realizarOperacao(TipoOperacao.fromCodigo(tipo), valor);
+    }
 
-        // TODO(#5) REFATORAR: Essa operação não deveria estar sendo realizada neste método
-        String dadosExtrato = "";
-        for(Operacao op : this.operacoes) {
-            dadosExtrato += op.toString() + "\n";
+    public void realizarOperacao(TipoOperacao tipo, double valor) {
+        executarOperacao(tipo, valor);
+    }
+
+    private void executarOperacao(TipoOperacao tipo, double valor) {
+        aplicarSaldo(tipo, valor);
+        registrarOperacao(tipo, valor);
+    }
+
+    private void aplicarSaldo(TipoOperacao tipo, double valor) {
+        if (tipo == TipoOperacao.DEPOSITO) {
+            saldo += valor;
+        } else if (tipo == TipoOperacao.SAQUE) {
+            saldo -= valor;
         }
+    }
 
-        return "-----CLIENTE-----\n" +
-                dadosCliente +
-                "\n\n" +
-                "-----CONTA-----\n" +
-                dadosConta +
-                "\n\n" +
-                "-----EXTRATO-----\n" +
-                dadosExtrato +
-                "\n";
+    private void registrarOperacao(TipoOperacao tipo, double valor) {
+        operacoes.add(new Operacao(tipo, valor));
+    }
+
+    public Cliente getCliente() {
+        return cliente;
+    }
+
+    public Agencia getAgencia() {
+        return agencia;
+    }
+
+    public int getNumeroConta() {
+        return numeroConta;
+    }
+
+    public double getSaldo() {
+        return saldo;
+    }
+
+    public List<Operacao> getOperacoes() {
+        return Collections.unmodifiableList(operacoes);
+    }
+
+    @Override
+    public String toString() {
+        return new ContaFormatter(this).formatar();
     }
 }
